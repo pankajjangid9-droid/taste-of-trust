@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taste of Trust – QR Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#eef4f1;--surface:#ffffff;--ink:#14332b;--muted:#5d7a70;--line:#d3e2db;
+  --accent:#f0a92b;--accent-ink:#2b1d00;--brand:#14332b;--brand-ink:#ffffff;--danger:#d8452f;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1f1a;--surface:#172b24;--ink:#e8f3ee;--muted:#90b0a4;--line:#27443a;
+  --accent:#f0a92b;--accent-ink:#2b1d00;--brand:#e8f3ee;--brand-ink:#0f1f1a;--danger:#ff7a63}}
+:root[data-theme="dark"]{--bg:#0f1f1a;--surface:#172b24;--ink:#e8f3ee;--muted:#90b0a4;--line:#27443a;--accent:#f0a92b;--accent-ink:#2b1d00;--brand:#e8f3ee;--brand-ink:#0f1f1a;--danger:#ff7a63}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;margin:0}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
+header{padding:22px 0 12px}
+header h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:2px 0 0}
+.table-chip{display:inline-block;margin-top:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:6px 14px;border-radius:999px}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 -16px;padding-inline:16px;border-bottom:1px solid var(--line)}
+.tab{flex:none;background:transparent;color:var(--ink);padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);font-weight:500}
+.tab[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.items{margin-top:8px}
+.item{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.item .info{flex:1;min-width:0}
+.item h3{font-size:18px;font-weight:600;margin-bottom:4px}
+.item p:empty{display:none}
+.item p{margin:2px 0 6px;color:var(--muted);font-size:14px}
+.price{font-weight:700}
+.emoji{font-size:34px;width:56px;height:56px;display:grid;place-items:center;background:var(--surface);border-radius:16px;flex:none}
+.add{background:var(--brand);color:var(--brand-ink);font-weight:700;padding:9px 18px;border-radius:12px;min-width:76px}
+.qty{display:flex;align-items:center;background:var(--surface);border:1.5px solid var(--line);border-radius:12px}
+.qty button{background:transparent;color:var(--ink);width:36px;height:38px;font-size:20px;font-weight:700}
+.qty span{min-width:24px;text-align:center;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 35%);z-index:6}
+.bar button{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:608px;margin:0 auto;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:15px 20px;border-radius:16px;font-size:17px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:none}
+.sheet-bg.open{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto}
+.sheet h2{font-size:24px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.total{font-weight:800;font-size:19px;border:0;padding-top:14px}
+label{display:block;font-weight:500;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;background:var(--brand);color:var(--brand-ink);font-weight:700;padding:14px;border-radius:14px;margin-top:14px}
+.btn.alt{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:56px}
+.token{display:inline-block;font-family:"Bricolage Grotesque",sans-serif;font-size:40px;font-weight:800;background:var(--accent);color:var(--accent-ink);padding:2px 22px;border-radius:16px;margin:6px 0}
+.err{color:var(--danger);font-weight:500;margin-top:8px}
+.owner-link{display:block;text-align:center;margin:30px 0 0;color:var(--muted);font-size:14px}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.qrcard{background:#fff;color:#14332b;border-radius:16px;padding:14px;text-align:center;font-weight:700}
+.qrcard .code{display:grid;place-items:center;margin-bottom:8px}
+.qrcard small{display:block;font-weight:400;color:#5d7a70}
+.hide{display:none!important}
+@media print{.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+
+<script>
+// ====== EDIT THESE ======
+var CAFE = "Taste of Trust";
+var TAGLINE = "Table se hi order karein";
+var WA_NUMBER = "919521135302"; // cafe ka WhatsApp number (country code ke saath, bina +)
+var CUR = "₹";
+var TABLES = 8; // total tables
+var SEATS = 3;  // har table par max log
+var MENU = [
+ {cat:"Chinese", items:[
+  {id:1,n:"Noodles + Manchurian",d:"",p:70,e:"🍜"},
+  {id:2,n:"Hakka Noodles",d:"",p:80,e:"🍜"},
+  {id:3,n:"Noodles + Paneer",d:"",p:100,e:"🍜"},
+  {id:4,n:"Manchurian Gravy",d:"",p:80,e:"🍜"},
+  {id:5,n:"Manchurian + Paneer",d:"",p:90,e:"🍜"},
+  {id:6,n:"Fried Rice",d:"",p:80,e:"🍜"},
+  {id:7,n:"Fried Rice + Manchurian",d:"",p:90,e:"🍜"},
+  {id:8,n:"Chilli Paneer Dry",d:"",p:149,e:"🍜"}]},
+ {cat:"Pizza", items:[
+  {id:9,n:"Margherita Pizza",d:"",p:99,e:"🍕"},
+  {id:10,n:"Veggie Delight Pizza",d:"",p:129,e:"🍕"},
+  {id:11,n:"Cheese Corn Pizza",d:"",p:149,e:"🍕"},
+  {id:12,n:"Paneer Pizza",d:"",p:180,e:"🍕"},
+  {id:13,n:"Aglawadi Pizza",d:"",p:240,e:"🍕"},
+  {id:14,n:"Italian Pizza",d:"",p:299,e:"🍕"}]},
+ {cat:"Momos", items:[
+  {id:15,n:"Veg Momos",d:"",p:59,e:"🥟"},
+  {id:16,n:"Paneer Momos",d:"",p:80,e:"🥟"},
+  {id:17,n:"Cheese Momos",d:"",p:80,e:"🥟"},
+  {id:18,n:"Cheese Corn Momos",d:"",p:99,e:"🥟"},
+  {id:19,n:"Chilli Momos",d:"",p:80,e:"🥟"},
+  {id:20,n:"Chilli Paneer Momos",d:"",p:99,e:"🥟"},
+  {id:21,n:"Tandoori Momos",d:"",p:99,e:"🥟"},
+  {id:22,n:"Falafel Momos",d:"",p:99,e:"🥟"}]},
+ {cat:"Sandwiches", items:[
+  {id:23,n:"Veg Corn Sandwich",d:"",p:50,e:"🥪"},
+  {id:24,n:"Cheese Corn Sandwich",d:"",p:60,e:"🥪"},
+  {id:25,n:"Oreo Sandwich",d:"",p:70,e:"🥪"},
+  {id:26,n:"Chilli Sandwich",d:"",p:70,e:"🥪"},
+  {id:27,n:"Bombay Korma Sandwich",d:"",p:70,e:"🥪"},
+  {id:28,n:"Veg Grill Sandwich",d:"",p:80,e:"🥪"},
+  {id:29,n:"Corn Mayo Sandwich",d:"",p:80,e:"🥪"},
+  {id:30,n:"Paneer Tikka Sandwich",d:"",p:99,e:"🥪"}]},
+ {cat:"Burger", items:[
+  {id:31,n:"Aloo Tikki Burger",d:"",p:49,e:"🍔"},
+  {id:32,n:"Aloo Tikki + Cheese Burger",d:"",p:65,e:"🍔"},
+  {id:33,n:"Veg Burger",d:"",p:60,e:"🍔"},
+  {id:34,n:"Veg Cheese Burger",d:"",p:70,e:"🍔"},
+  {id:35,n:"Veg Paneer Cheese Burger",d:"",p:89,e:"🍔"}]},
+ {cat:"Maggi", items:[
+  {id:36,n:"Plain Maggi",d:"",p:60,e:"🍝"},
+  {id:37,n:"Masala Maggi",d:"",p:69,e:"🍝"},
+  {id:38,n:"Corn Cheese Maggi",d:"",p:89,e:"🍝"},
+  {id:39,n:"Cheese Corn Maggi",d:"",p:89,e:"🍝"},
+  {id:40,n:"Tandoori Maggi",d:"",p:79,e:"🍝"},
+  {id:41,n:"Agrawal Maggi",d:"",p:99,e:"🍝"}]}
+];
+// ========================
+
+var app = document.getElementById("app");
+var sheet = document.getElementById("sheet");
+var sheetBg = document.getElementById("sheetBg");
+var cart = {}, activeCat = 0, lastOrder = null;
+
+function allItems(){var a=[];MENU.forEach(function(c){a=a.concat(c.items)});return a}
+function byId(id){return allItems().filter(function(i){return i.id==id})[0]}
+function totals(){var n=0,s=0;for(var k in cart){n+=cart[k];s+=cart[k]*byId(k).p}return{n:n,s:s}}
+function tableFromHash(){var m=location.hash.match(/^#table-(\d{1,3})$/);return m?m[1]:""}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function render(){
+  if(location.hash==="#owner"){renderOwner();return}
+  var t=tableFromHash(), tt=totals();
+  var h='<header><h1>'+esc(CAFE)+'</h1><p class="sub">'+esc(TAGLINE)+'</p>'+(t?'<span class="table-chip">Table '+t+'</span>':'')+'</header>';
+  h+='<nav class="tabs" aria-label="Menu categories">'+MENU.map(function(c,i){return '<button class="tab" data-cat="'+i+'" aria-pressed="'+(i===activeCat)+'">'+esc(c.cat)+'</button>'}).join("")+'</nav>';
+  h+='<div class="items">'+MENU[activeCat].items.map(function(i){
+    var q=cart[i.id]||0;
+    var ctl=q?'<div class="qty"><button data-dec="'+i.id+'" aria-label="Kam karein">−</button><span>'+q+'</span><button data-inc="'+i.id+'" aria-label="Zyada karein">+</button></div>':'<button class="add" data-inc="'+i.id+'">Add</button>';
+    return '<div class="item"><div class="emoji" aria-hidden="true">'+i.e+'</div><div class="info"><h3>'+esc(i.n)+'</h3><p>'+esc(i.d)+'</p><span class="price">'+CUR+i.p+'</span></div>'+ctl+'</div>';
+  }).join("")+'</div>';
+  h+='<a class="owner-link noprint" href="#owner">Cafe owner? QR codes banayein</a>';
+  app.innerHTML=h;
+  var old=document.getElementById("cartbar");if(old)old.remove();
+  if(tt.n){var b=document.createElement("div");b.className="bar noprint";b.id="cartbar";b.innerHTML='<button id="openCart"><span>'+tt.n+' item'+(tt.n>1?'s':'')+' – Cart dekhein</span><span>'+CUR+tt.s+'</span></button>';document.body.appendChild(b)}
+}
+
+function openCart(){
+  var tt=totals(), t=tableFromHash();
+  var h='<h2>Aap ka order</h2>';
+  for(var k in cart){var i=byId(k);h+='<div class="row"><span>'+cart[k]+' × '+esc(i.n)+'</span><span>'+CUR+(cart[k]*i.p)+'</span></div>'}
+  h+='<div class="row total"><span>Total</span><span>'+CUR+tt.s+'</span></div>';
+  if(t){h+='<p class="sub">Table number: <b>'+t+'</b></p><input type="hidden" id="tbl" value="'+t+'">'}
+  else{h+='<label for="tbl">Table number</label><select id="tbl"><option value="">Select karein</option>';for(var n=1;n<=TABLES;n++)h+='<option>'+n+'</option>';h+='</select>'}
+  h+='<label for="gs">Table par kitne log hain?</label><select id="gs">';for(var g=1;g<=SEATS;g++)h+='<option>'+g+'</option>';h+='</select>';
+  h+='<label for="nm">Naam (optional)</label><input id="nm" placeholder="Apna naam">';
+  h+='<label for="nt">Koi khaas hidayat? (optional)</label><input id="nt" placeholder="Jaise: chai kam meethi">';
+  h+='<div class="err" id="err"></div>';
+  h+='<button class="btn alt" id="place">Order place karein</button><button class="btn ghost" id="closeSheet">Menu par wapas</button>';
+  sheet.innerHTML=h;sheetBg.classList.add("open");
+}
+
+function placeOrder(){
+  var tbl=document.getElementById("tbl").value;
+  if(!tbl){document.getElementById("err").textContent="Pehle apna table number select karein.";return}
+  var tt=totals(), lines=[];
+  for(var k in cart){lines.push(cart[k]+" x "+byId(k).n+" ("+CUR+cart[k]*byId(k).p+")")}
+  var no=Math.floor(100+Math.random()*900);
+  var nm=document.getElementById("nm").value.trim(), nt=document.getElementById("nt").value.trim();
+  var msg="Naya Order #"+no+"\nTable: "+tbl+"\nLog: "+document.getElementById("gs").value+(nm?"\nNaam: "+nm:"")+"\n\n"+lines.join("\n")+"\n\nTotal: "+CUR+tt.s+(nt?"\nNote: "+nt:"");
+  lastOrder={no:no};
+  sheet.innerHTML='<div class="done"><div class="big" aria-hidden="true">✅</div><h2>Order tayyar hai bhejne ko</h2><p class="sub">Order number</p><div class="token">#'+no+'</div><p>Neeche button dabayein taake order cafe ko WhatsApp par chala jaye.</p></div>'+
+   '<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg)+'">Order cafe ko bhejein</a>'+
+   '<button class="btn ghost" id="newOrder">Naya order shuru karein</button>';
+}
+
+function renderOwner(){
+  var base=location.href.split("#")[0];
+  var h='<header class="noprint"><h1>QR codes</h1><p class="sub">Har table ke liye ek QR. Customer scan kare to seedha us table ka menu khulta hai.</p></header>';
+  h+='<div class="noprint"><label for="lnk">Menu ka link</label><input id="lnk" value="'+esc(base)+'">';
+  h+='<label for="cnt">Tables ki tadaad</label><input id="cnt" type="number" min="1" max="60" value="8">';
+  h+='<button class="btn alt" id="gen">QR codes banayein</button><a class="btn ghost" href="#">Menu par wapas</a></div>';
+  h+='<div class="qrgrid" id="qrgrid"></div>';
+  app.innerHTML=h;
+  var b=document.getElementById("cartbar");if(b)b.remove();
+  makeQRs();
+}
+function makeQRs(){
+  var g=document.getElementById("qrgrid");if(!g)return;g.innerHTML="";
+  var link=document.getElementById("lnk").value.trim().split("#")[0];
+  var n=Math.max(1,Math.min(60,parseInt(document.getElementById("cnt").value)||1));
+  for(var i=1;i<=n;i++){
+    var c=document.createElement("div");c.className="qrcard";
+    c.innerHTML='<div class="code"></div>Table '+i+'<small>Scan karke order karein</small>';
+    g.appendChild(c);
+    try{new QRCode(c.firstChild,{text:link+"#table-"+i,width:128,height:128,colorDark:"#14332b",colorLight:"#ffffff"})}catch(e){c.firstChild.textContent="QR error"}
+  }
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button,a");if(!t)return;
+  if(t.dataset.cat!==undefined){activeCat=+t.dataset.cat;render();return}
+  if(t.dataset.inc){cart[t.dataset.inc]=(cart[t.dataset.inc]||0)+1;render();return}
+  if(t.dataset.dec){var k=t.dataset.dec;cart[k]--;if(cart[k]<=0)delete cart[k];render();return}
+  if(t.id==="openCart")openCart();
+  else if(t.id==="closeSheet")sheetBg.classList.remove("open");
+  else if(t.id==="place")placeOrder();
+  else if(t.id==="newOrder"){cart={};sheetBg.classList.remove("open");render()}
+  else if(t.id==="gen")makeQRs();
+});
+sheetBg.addEventListener("click",function(e){if(e.target===sheetBg)sheetBg.classList.remove("open")});
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
