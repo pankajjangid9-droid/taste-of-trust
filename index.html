@@ -66,6 +66,9 @@ input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1.5px so
 .qrcard{background:#fff;color:#14332b;border-radius:16px;padding:14px;text-align:center;font-weight:700}
 .qrcard .code{display:grid;place-items:center;margin-bottom:8px}
 .qrcard small{display:block;font-weight:400;color:#5d7a70}
+.stars{display:flex;gap:4px;margin:10px 0}
+.star{background:transparent;font-size:40px;color:var(--accent);padding:0 4px;line-height:1}
+textarea{resize:vertical}
 .hide{display:none!important}
 @media print{.noprint{display:none!important}body{background:#fff}}
 </style>
@@ -82,6 +85,11 @@ var TAGLINE = "Table se hi order karein";
 var WA_NUMBER = "919521135302"; // cafe ka WhatsApp number (country code ke saath, bina +)
 var CUR = "₹";
 var TABLES = 8; // total tables
+var OWNER_PASS = "trust2026"; // owner page ka password (badal lein)
+var UPI_ID = "9521135302@ybl";            // apna UPI ID, jaise naam@okbank (khali ho to UPI option nahi dikhega)
+var GOOGLE_REVIEW_URL = ""; // Google review ka link (optional)
+var MAXQ = 10;                // ek item ke max piece
+var ownerOK = false;
 var SEATS = 3;  // har table par max log
 var MENU = [
  {cat:"Chinese", items:[
@@ -155,7 +163,8 @@ function render(){
     var ctl=q?'<div class="qty"><button data-dec="'+i.id+'" aria-label="Kam karein">−</button><span>'+q+'</span><button data-inc="'+i.id+'" aria-label="Zyada karein">+</button></div>':'<button class="add" data-inc="'+i.id+'">Add</button>';
     return '<div class="item"><div class="emoji" aria-hidden="true">'+i.e+'</div><div class="info"><h3>'+esc(i.n)+'</h3><p>'+esc(i.d)+'</p><span class="price">'+CUR+i.p+'</span></div>'+ctl+'</div>';
   }).join("")+'</div>';
-  h+='<a class="owner-link noprint" href="#owner">Cafe owner? QR codes banayein</a>';
+  
+  h+='<button class="btn ghost noprint" id="openReview">Apna review dein</button>';
   app.innerHTML=h;
   var old=document.getElementById("cartbar");if(old)old.remove();
   if(tt.n){var b=document.createElement("div");b.className="bar noprint";b.id="cartbar";b.innerHTML='<button id="openCart"><span>'+tt.n+' item'+(tt.n>1?'s':'')+' – Cart dekhein</span><span>'+CUR+tt.s+'</span></button>';document.body.appendChild(b)}
@@ -171,6 +180,7 @@ function openCart(){
   h+='<label for="gs">Table par kitne log hain?</label><select id="gs">';for(var g=1;g<=SEATS;g++)h+='<option>'+g+'</option>';h+='</select>';
   h+='<label for="nm">Naam (optional)</label><input id="nm" placeholder="Apna naam">';
   h+='<label for="nt">Koi khaas hidayat? (optional)</label><input id="nt" placeholder="Jaise: chai kam meethi">';
+  h+='<label for="pay">Payment kaise karenge?</label><select id="pay"><option value="cash">Counter par (cash ya UPI)</option>'+(UPI_ID?'<option value="upi">Abhi UPI se</option>':'')+'</select>';
   h+='<div class="err" id="err"></div>';
   h+='<button class="btn alt" id="place">Order place karein</button><button class="btn ghost" id="closeSheet">Menu par wapas</button>';
   sheet.innerHTML=h;sheetBg.classList.add("open");
@@ -179,18 +189,39 @@ function openCart(){
 function placeOrder(){
   var tbl=document.getElementById("tbl").value;
   if(!tbl){document.getElementById("err").textContent="Pehle apna table number select karein.";return}
-  var tt=totals(), lines=[];
+  var pay=document.getElementById("pay").value, tt=totals(), lines=[];
   for(var k in cart){lines.push(cart[k]+" x "+byId(k).n+" ("+CUR+cart[k]*byId(k).p+")")}
   var no=Math.floor(100+Math.random()*900);
   var nm=document.getElementById("nm").value.trim(), nt=document.getElementById("nt").value.trim();
-  var msg="Naya Order #"+no+"\nTable: "+tbl+"\nLog: "+document.getElementById("gs").value+(nm?"\nNaam: "+nm:"")+"\n\n"+lines.join("\n")+"\n\nTotal: "+CUR+tt.s+(nt?"\nNote: "+nt:"");
-  lastOrder={no:no};
-  sheet.innerHTML='<div class="done"><div class="big" aria-hidden="true">✅</div><h2>Order tayyar hai bhejne ko</h2><p class="sub">Order number</p><div class="token">#'+no+'</div><p>Neeche button dabayein taake order cafe ko WhatsApp par chala jaye.</p></div>'+
-   '<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg)+'">Order cafe ko bhejein</a>'+
-   '<button class="btn ghost" id="newOrder">Naya order shuru karein</button>';
+  var msg="Naya Order #"+no+"\nTable: "+tbl+"\nLog: "+document.getElementById("gs").value+(nm?"\nNaam: "+nm:"")+"\n\n"+lines.join("\n")+"\n\nTotal: "+CUR+tt.s+"\nPayment: "+(pay==="upi"?"UPI se (customer pay kar raha hai)":"Counter par")+(nt?"\nNote: "+nt:"");
+  var upi="upi://pay?pa="+encodeURIComponent(UPI_ID)+"&amp;pn="+encodeURIComponent(CAFE)+"&amp;am="+tt.s+"&amp;cu=INR&amp;tn="+encodeURIComponent("Order "+no);
+  var h='<div class="done"><div class="big" aria-hidden="true">\u2705</div><h2>Order tayyar hai bhejne ko</h2><p class="sub">Order number</p><div class="token">#'+no+'</div><p>Pehle neeche button se order cafe ko bhejein.</p></div>';
+  h+='<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg)+'">1. Order cafe ko bhejein</a>';
+  if(pay==="upi")h+='<a class="btn" href="'+upi+'">2. UPI se '+CUR+tt.s+' pay karein</a><p class="sub" style="text-align:center">UPI ID: <b>'+esc(UPI_ID)+'</b><br>Pay karne ke baad cafe ko screen dikhayein.</p>';
+  h+='<button class="btn ghost" id="openReview">Review dein</button><button class="btn ghost" id="newOrder">Naya order shuru karein</button>';
+  sheet.innerHTML=h;
+}
+
+var rating=0;
+function openReview(){
+  var h='<h2>Aap ka review</h2><p class="sub">Khana aur service kaisi lagi?</p><div class="stars">'+[1,2,3,4,5].map(function(n){return '<button class="star" data-star="'+n+'" aria-label="'+n+' star">'+(n<=rating?'\u2605':'\u2606')+'</button>'}).join("")+'</div>';
+  h+='<label for="rn">Naam (optional)</label><input id="rn" placeholder="Apna naam">';
+  h+='<label for="rc">Kuch likhna chahein? (optional)</label><textarea id="rc" rows="3" placeholder="Aap ki raay"></textarea>';
+  h+='<div class="err" id="rerr"></div><button class="btn alt" id="sendReview">Review bhejein</button>';
+  if(GOOGLE_REVIEW_URL)h+='<a class="btn" target="_blank" rel="noopener" href="'+GOOGLE_REVIEW_URL+'">Google par bhi review dein</a>';
+  h+='<button class="btn ghost" id="closeSheet">Band karein</button>';
+  sheet.innerHTML=h;sheetBg.classList.add("open");
+}
+function sendReview(){
+  if(!rating){document.getElementById("rerr").textContent="Pehle star chunein.";return}
+  var nm=document.getElementById("rn").value.trim(), c=document.getElementById("rc").value.trim();
+  var msg="Naya Review: "+rating+"/5 stars"+(nm?"\nNaam: "+nm:"")+(c?"\n"+c:"");
+  window.open("https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+  sheet.innerHTML='<div class="done"><div class="big" aria-hidden="true">\ud83d\ude4f</div><h2>Shukriya!</h2><p>Aap ka review cafe tak pahunch gaya.</p></div><button class="btn ghost" id="closeSheet">Band karein</button>';
 }
 
 function renderOwner(){
+  if(!ownerOK){app.innerHTML='<header><h1>Owner</h1><p class="sub">Owner password daalein.</p></header><label for="op">Password</label><input id="op" type="password"><div class="err" id="oerr"></div><button class="btn alt" id="ologin">Kholein</button><a class="btn ghost" href="#">Menu par jayein</a>';return}
   var base=location.href.split("#")[0];
   var h='<header class="noprint"><h1>QR codes</h1><p class="sub">Har table ke liye ek QR. Customer scan kare to seedha us table ka menu khulta hai.</p></header>';
   h+='<div class="noprint"><label for="lnk">Menu ka link</label><input id="lnk" value="'+esc(base)+'">';
@@ -216,13 +247,17 @@ function makeQRs(){
 document.addEventListener("click",function(e){
   var t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.cat!==undefined){activeCat=+t.dataset.cat;render();return}
-  if(t.dataset.inc){cart[t.dataset.inc]=(cart[t.dataset.inc]||0)+1;render();return}
+  if(t.dataset.inc){cart[t.dataset.inc]=Math.min(MAXQ,(cart[t.dataset.inc]||0)+1);render();return}
   if(t.dataset.dec){var k=t.dataset.dec;cart[k]--;if(cart[k]<=0)delete cart[k];render();return}
+  if(t.dataset.star){rating=+t.dataset.star;document.querySelectorAll(".star").forEach(function(b){b.textContent=(+b.dataset.star<=rating?"\u2605":"\u2606")});return}
   if(t.id==="openCart")openCart();
   else if(t.id==="closeSheet")sheetBg.classList.remove("open");
   else if(t.id==="place")placeOrder();
   else if(t.id==="newOrder"){cart={};sheetBg.classList.remove("open");render()}
+  else if(t.id==="openReview")openReview();
+  else if(t.id==="sendReview")sendReview();
   else if(t.id==="gen")makeQRs();
+  else if(t.id==="ologin"){if(document.getElementById("op").value===OWNER_PASS){ownerOK=true;render()}else document.getElementById("oerr").textContent="Password galat hai."}
 });
 sheetBg.addEventListener("click",function(e){if(e.target===sheetBg)sheetBg.classList.remove("open")});
 window.addEventListener("hashchange",render);
